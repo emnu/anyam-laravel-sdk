@@ -3,10 +3,12 @@
 namespace Anyam\Sdk\Http\Controllers;
 
 use Anyam\Sdk\AnyamManager;
+use Anyam\Sdk\Models\AnyamUserRecord;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class SsoController extends Controller
@@ -85,7 +87,21 @@ class SsoController extends Controller
 
         $intended = (string) $request->session()->pull('anyam.intended', url('/'));
         $request->session()->regenerate();
-        $anyam->login($userInfoResponse->json(), $accessToken);
+        $userInfo = $userInfoResponse->json();
+        $anyam->login($userInfo, $accessToken);
+
+        // Keep optional local anyam_users shadow table fresh on every SSO login
+        if (isset($userInfo['sub']) && Schema::hasTable('anyam_users')) {
+            AnyamUserRecord::updateOrCreate(
+                ['id' => (string) $userInfo['sub']],
+                [
+                    'name' => (string) ($userInfo['name'] ?? ''),
+                    'email' => (string) ($userInfo['email'] ?? ''),
+                    'status' => 'active',
+                    'synced_at' => now(),
+                ],
+            );
+        }
 
         return redirect()->to($intended);
     }

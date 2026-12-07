@@ -5,6 +5,7 @@ namespace Anyam\Sdk;
 use Anyam\Sdk\Auth\AnyamUser;
 use Anyam\Sdk\Console\DoctorCommand;
 use Anyam\Sdk\Console\SyncManifestCommand;
+use Anyam\Sdk\Console\SyncUsersCommand;
 use Anyam\Sdk\Http\Middleware\AuthenticateWithAnyam;
 use Anyam\Sdk\Http\Middleware\RequireAnyamPermission;
 use Anyam\Sdk\Http\Middleware\VerifyAnyamSignature;
@@ -29,6 +30,10 @@ class AnyamServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/anyam.php' => config_path('anyam.php'),
         ], 'anyam-config');
+
+        $this->publishes([
+            __DIR__.'/../database/migrations' => database_path('migrations'),
+        ], 'anyam-migrations');
 
         $router->aliasMiddleware('anyam.auth', AuthenticateWithAnyam::class);
         $router->aliasMiddleware('anyam.permission', RequireAnyamPermission::class);
@@ -66,6 +71,7 @@ class AnyamServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 SyncManifestCommand::class,
+                SyncUsersCommand::class,
                 DoctorCommand::class,
             ]);
         }
