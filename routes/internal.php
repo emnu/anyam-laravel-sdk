@@ -8,6 +8,7 @@ Route::prefix('_anyam')->group(function (): void {
 
     Route::middleware('anyam.signed')->group(function (): void {
         Route::get('/diagnostics', [InternalPlatformController::class, 'diagnostics'])->name('anyam.internal.diagnostics');
+        Route::get('/logs', [InternalPlatformController::class, 'logs'])->name('anyam.internal.logs');
         Route::post('/timers/{key}/run', [InternalPlatformController::class, 'runTimer'])
             ->where('key', '.*')
             ->name('anyam.internal.timers.run');
