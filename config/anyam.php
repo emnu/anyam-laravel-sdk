@@ -2,6 +2,7 @@
 
 return [
     'url' => rtrim((string) env('ANYAM_URL', 'http://localhost:8080/project-x/control-plane'), '/'),
+    'auth_url' => rtrim((string) env('ANYAM_AUTH_URL', env('ANYAM_URL', 'http://localhost:8080/project-x/control-plane')), '/'),
     'internal_url' => rtrim((string) env('ANYAM_INTERNAL_URL', env('ANYAM_URL', 'http://localhost:8080/project-x/control-plane')), '/'),
     'app_slug' => env('ANYAM_APP_SLUG', 'anyam-app'),
     'environment' => env('ANYAM_ENV', env('APP_ENV', 'dev')),

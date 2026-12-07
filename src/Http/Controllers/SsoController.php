@@ -41,7 +41,9 @@ class SsoController extends Controller
             'code_challenge_method' => 'S256',
         ]);
 
-        return redirect()->away(config('anyam.url').'/oauth/authorize?'.$query);
+        $authBase = rtrim((string) (config('anyam.auth_url') ?: config('anyam.url')), '/');
+
+        return redirect()->away($authBase.'/oauth/authorize?'.$query);
     }
 
     public function callback(Request $request, AnyamManager $anyam): RedirectResponse
@@ -81,7 +83,9 @@ class SsoController extends Controller
 
         $userInfoResponse = Http::withToken($accessToken)
             ->acceptJson()
-            ->get("{$internalUrl}/api/v1/sso/userinfo");
+            ->get("{$internalUrl}/api/v1/sso/userinfo", [
+                'env' => config('anyam.environment', env('ANYAM_ENV', 'dev')),
+            ]);
 
         abort_unless($userInfoResponse->successful(), 401, 'Failed to fetch Anyam SSO userinfo.');
 
