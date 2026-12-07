@@ -41,6 +41,7 @@ class AnyamServiceProvider extends ServiceProvider
 
         $this->loadRoutesFrom(__DIR__.'/../routes/sso.php');
         $this->loadRoutesFrom(__DIR__.'/../routes/internal.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
         // Wire Laravel Gate so $user->can('permission.key') works natively for AnyamUser
         Gate::before(function ($user, string $ability): ?bool {
