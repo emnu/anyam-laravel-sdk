@@ -59,8 +59,17 @@ class AnyamServiceProvider extends ServiceProvider
                 $manager = $this->app->make(AnyamManager::class);
                 $user = $manager->user();
 
+                $prefix = (string) request()->header('X-Forwarded-Prefix', '');
+                if ($prefix === '' && is_string(config('app.url'))) {
+                    $prefix = (string) (parse_url((string) config('app.url'), PHP_URL_PATH) ?? '');
+                }
+                $basePath = $prefix !== '' && $prefix !== '/' ? '/'.trim($prefix, '/') : rtrim(request()->getBaseUrl(), '/');
+
                 return [
-                    'baseUrl' => rtrim(request()->getBaseUrl(), '/'),
+                    'baseUrl' => $basePath,
+                    'base_path' => $basePath,
+                    'login_url' => $basePath.'/auth/anyam/redirect',
+                    'logout_url' => $basePath.'/auth/anyam/logout',
                     'controlPlaneUrl' => config('anyam.url'),
                     'user' => $user?->toArray(),
                     'permissions' => $user?->permissions ?? [],
